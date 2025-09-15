@@ -1,123 +1,94 @@
 import React, { useState, useEffect } from 'react';
 
 const TypewriterText = ({ 
-  lines = [], // مصفوفة من الأسطر
+  lines = [], 
   speed = 80, 
   delay = 800, 
-  className = "",
-  onComplete = null,
   showCursor = true,
-  lineDelay = 200 // تأخير بين السطور
+  lineDelay = 300
 }) => {
-  const [currentLineIndex, setCurrentLineIndex] = useState(0);
+  const [displayedLines, setDisplayedLines] = useState([]);
+  const [currentLineIndex, setCurrentLineIndex] = useState(-1);
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
-  const [displayLines, setDisplayLines] = useState([]);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [isStarted, setIsStarted] = useState(false);
 
   useEffect(() => {
     if (!lines || lines.length === 0) return;
 
-    const startTimer = setTimeout(() => {
-      setIsStarted(true);
-      setCurrentLineIndex(0);
-      setCurrentCharIndex(0);
-      setDisplayLines(lines.map(() => ''));
-      setIsCompleted(false);
+    // إعادة تعيين الحالة
+    setDisplayedLines(lines.map(() => ''));
+    setCurrentLineIndex(-1);
+    setCurrentCharIndex(0);
+    setIsCompleted(false);
 
+    const startTyping = setTimeout(() => {
+      setCurrentLineIndex(0);
+      
       let lineIndex = 0;
       let charIndex = 0;
 
-      const typeNextChar = () => {
+      const typeCharacter = () => {
         if (lineIndex < lines.length) {
           const currentLine = lines[lineIndex];
           
           if (charIndex < currentLine.length) {
-            // كتابة الحرف التالي في السطر الحالي
-            setDisplayLines(prev => {
+            // إضافة الحرف التالي
+            setDisplayedLines(prev => {
               const newLines = [...prev];
               newLines[lineIndex] = currentLine.substring(0, charIndex + 1);
               return newLines;
             });
-            setCurrentCharIndex(charIndex + 1);
             charIndex++;
-            
-            setTimeout(typeNextChar, speed);
+            setTimeout(typeCharacter, speed);
           } else {
-            // انتهى السطر الحالي، انتقل للسطر التالي
+            // انتهى السطر، انتقل للتالي
             lineIndex++;
             charIndex = 0;
             setCurrentLineIndex(lineIndex);
-            setCurrentCharIndex(0);
             
             if (lineIndex < lines.length) {
-              setTimeout(typeNextChar, lineDelay);
+              setTimeout(typeCharacter, lineDelay);
             } else {
-              // انتهت جميع الأسطر
               setIsCompleted(true);
-              if (onComplete) {
-                onComplete();
-              }
             }
           }
         }
       };
 
-      typeNextChar();
+      typeCharacter();
     }, delay);
 
-    return () => clearTimeout(startTimer);
-  }, [lines, speed, delay, onComplete, lineDelay]);
+    return () => clearTimeout(startTyping);
+  }, [lines, speed, delay, lineDelay]);
 
   return (
-    <>
+    <div style={{ direction: 'rtl', textAlign: 'center', width: '100%' }}>
+      {lines.map((_, lineIndex) => (
+        <div key={lineIndex} style={{ minHeight: '1.2em' }}>
+          {displayedLines[lineIndex]}
+          {lineIndex === currentLineIndex && !isCompleted && showCursor && (
+            <span 
+              style={{
+                display: 'inline-block',
+                width: '2px',
+                height: '0.9em',
+                backgroundColor: '#D97706',
+                marginLeft: '2px',
+                animation: 'blink 1s infinite'
+              }}
+            />
+          )}
+        </div>
+      ))}
       <style dangerouslySetInnerHTML={{
         __html: `
           @keyframes blink {
             0%, 50% { opacity: 1; }
             51%, 100% { opacity: 0; }
           }
-          .typewriter-cursor {
-            animation: blink 1s infinite;
-          }
         `
       }} />
-      <div className={className} style={{ 
-        direction: 'rtl', 
-        textAlign: 'center',
-        width: '100%',
-        position: 'relative'
-      }}>
-        {lines.map((line, lineIndex) => (
-          <div 
-            key={lineIndex} 
-            style={{
-              textAlign: 'center',
-              width: '100%',
-              position: 'relative',
-              minHeight: '1.2em',
-              opacity: lineIndex <= currentLineIndex ? 1 : 0.3
-            }}
-          >
-            {displayLines[lineIndex]}
-            {/* عرض المؤشر في السطر النشط فقط */}
-            {lineIndex === currentLineIndex && 
-             showCursor && 
-             !isCompleted && 
-             isStarted && (
-              <span 
-                className="inline-block w-1 bg-yellow-600 typewriter-cursor" 
-                style={{ 
-                  height: '0.9em',
-                  verticalAlign: 'baseline',
-                  marginLeft: '2px'
-                }}>
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-    </>
+    </div>
   );
 };
 
