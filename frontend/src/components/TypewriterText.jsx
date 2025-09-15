@@ -1,99 +1,110 @@
 import React, { useState, useEffect } from 'react';
 
 const TypewriterText = ({ 
-  text, 
-  speed = 100, 
-  delay = 0, 
+  lines = [], // مصفوفة من الأسطر
+  speed = 80, 
+  delay = 800, 
   className = "",
   onComplete = null,
   showCursor = true,
-  multiline = false,
-  textAlign = 'right'
+  lineDelay = 200 // تأخير بين السطور
 }) => {
-  const [displayText, setDisplayText] = useState('');
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentLineIndex, setCurrentLineIndex] = useState(0);
+  const [currentCharIndex, setCurrentCharIndex] = useState(0);
+  const [displayLines, setDisplayLines] = useState([]);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isStarted, setIsStarted] = useState(false);
 
   useEffect(() => {
-    if (!text) return;
+    if (!lines || lines.length === 0) return;
 
-    const timer = setTimeout(() => {
-      let index = 0;
-      setDisplayText('');
-      setCurrentIndex(0);
+    const startTimer = setTimeout(() => {
+      setIsStarted(true);
+      setCurrentLineIndex(0);
+      setCurrentCharIndex(0);
+      setDisplayLines(lines.map(() => ''));
       setIsCompleted(false);
 
-      // تقسيم النص إلى أسطر مناسبة للعربية
-      let processedText = text;
-      if (multiline) {
-        // تقسيم خاص للنص العربي
-        if (text.includes('المنصة الرائدة في حلول الدفع الألكتروني في اليمن')) {
-          processedText = 'المنصة الرائدة في حلول الدفع\nالألكتروني في اليمن';
-        }
-      }
+      let lineIndex = 0;
+      let charIndex = 0;
 
-      const typeTimer = setInterval(() => {
-        if (index < processedText.length) {
-          const char = processedText.charAt(index);
-          if (char === '\n') {
-            setDisplayText(prev => prev + '\n');
+      const typeNextChar = () => {
+        if (lineIndex < lines.length) {
+          const currentLine = lines[lineIndex];
+          
+          if (charIndex < currentLine.length) {
+            // كتابة الحرف التالي في السطر الحالي
+            setDisplayLines(prev => {
+              const newLines = [...prev];
+              newLines[lineIndex] = currentLine.substring(0, charIndex + 1);
+              return newLines;
+            });
+            setCurrentCharIndex(charIndex + 1);
+            charIndex++;
+            
+            setTimeout(typeNextChar, speed);
           } else {
-            setDisplayText(prev => prev + char);
-          }
-          setCurrentIndex(index + 1);
-          index++;
-        } else {
-          clearInterval(typeTimer);
-          setIsCompleted(true);
-          if (onComplete) {
-            onComplete();
+            // انتهى السطر الحالي، انتقل للسطر التالي
+            lineIndex++;
+            charIndex = 0;
+            setCurrentLineIndex(lineIndex);
+            setCurrentCharIndex(0);
+            
+            if (lineIndex < lines.length) {
+              setTimeout(typeNextChar, lineDelay);
+            } else {
+              // انتهت جميع الأسطر
+              setIsCompleted(true);
+              if (onComplete) {
+                onComplete();
+              }
+            }
           }
         }
-      }, speed);
+      };
 
-      return () => clearInterval(typeTimer);
+      typeNextChar();
     }, delay);
 
-    return () => clearTimeout(timer);
-  }, [text, speed, delay, onComplete, multiline]);
+    return () => clearTimeout(startTimer);
+  }, [lines, speed, delay, onComplete, lineDelay]);
 
   return (
     <div className={className} style={{ 
       direction: 'rtl', 
-      textAlign: textAlign,
+      textAlign: 'center',
       width: '100%',
       position: 'relative'
     }}>
-      <span style={{ 
-        whiteSpace: 'pre-wrap', 
-        lineHeight: '1.1',
-        display: 'inline',
-        position: 'relative'
-      }}>
-        {displayText.split('\n').map((line, lineIndex) => (
-          <div key={lineIndex} style={{
-            textAlign: 'right',
+      {lines.map((line, lineIndex) => (
+        <div 
+          key={lineIndex} 
+          style={{
+            textAlign: 'center',
             width: '100%',
-            position: 'relative'
-          }}>
-            {line}
-            {/* عرض المؤشر فقط في السطر الأخير وإذا لم ينته التأثير */}
-            {lineIndex === displayText.split('\n').length - 1 && 
-             showCursor && 
-             !isCompleted && (
-              <span 
-                className="inline-block w-1 bg-yellow-600" 
-                style={{ 
-                  height: '0.9em',
-                  animation: 'blink 1s infinite',
-                  verticalAlign: 'baseline',
-                  marginLeft: '2px'
-                }}>
-              </span>
-            )}
-          </div>
-        ))}
-      </span>
+            position: 'relative',
+            minHeight: '1.2em',
+            opacity: lineIndex <= currentLineIndex ? 1 : 0.3
+          }}
+        >
+          {displayLines[lineIndex]}
+          {/* عرض المؤشر في السطر النشط فقط */}
+          {lineIndex === currentLineIndex && 
+           showCursor && 
+           !isCompleted && 
+           isStarted && (
+            <span 
+              className="inline-block w-1 bg-yellow-600" 
+              style={{ 
+                height: '0.9em',
+                animation: 'blink 1s infinite',
+                verticalAlign: 'baseline',
+                marginLeft: '2px'
+              }}>
+            </span>
+          )}
+        </div>
+      ))}
       <style jsx>{`
         @keyframes blink {
           0%, 50% { opacity: 1; }
