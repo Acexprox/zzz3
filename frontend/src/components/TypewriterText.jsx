@@ -70,48 +70,54 @@ const TypewriterText = ({
   }, [lines, speed, delay, onComplete, lineDelay]);
 
   return (
-    <div className={className} style={{ 
-      direction: 'rtl', 
-      textAlign: 'center',
-      width: '100%',
-      position: 'relative'
-    }}>
-      {lines.map((line, lineIndex) => (
-        <div 
-          key={lineIndex} 
-          style={{
-            textAlign: 'center',
-            width: '100%',
-            position: 'relative',
-            minHeight: '1.2em',
-            opacity: lineIndex <= currentLineIndex ? 1 : 0.3
-          }}
-        >
-          {displayLines[lineIndex]}
-          {/* عرض المؤشر في السطر النشط فقط */}
-          {lineIndex === currentLineIndex && 
-           showCursor && 
-           !isCompleted && 
-           isStarted && (
-            <span 
-              className="inline-block w-1 bg-yellow-600" 
-              style={{ 
-                height: '0.9em',
-                animation: 'blink 1s infinite',
-                verticalAlign: 'baseline',
-                marginLeft: '2px'
-              }}>
-            </span>
-          )}
-        </div>
-      ))}
-      <style jsx>{`
-        @keyframes blink {
-          0%, 50% { opacity: 1; }
-          51%, 100% { opacity: 0; }
-        }
-      `}</style>
-    </div>
+    <>
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+          }
+          .typewriter-cursor {
+            animation: blink 1s infinite;
+          }
+        `
+      }} />
+      <div className={className} style={{ 
+        direction: 'rtl', 
+        textAlign: 'center',
+        width: '100%',
+        position: 'relative'
+      }}>
+        {lines.map((line, lineIndex) => (
+          <div 
+            key={lineIndex} 
+            style={{
+              textAlign: 'center',
+              width: '100%',
+              position: 'relative',
+              minHeight: '1.2em',
+              opacity: lineIndex <= currentLineIndex ? 1 : 0.3
+            }}
+          >
+            {displayLines[lineIndex]}
+            {/* عرض المؤشر في السطر النشط فقط */}
+            {lineIndex === currentLineIndex && 
+             showCursor && 
+             !isCompleted && 
+             isStarted && (
+              <span 
+                className="inline-block w-1 bg-yellow-600 typewriter-cursor" 
+                style={{ 
+                  height: '0.9em',
+                  verticalAlign: 'baseline',
+                  marginLeft: '2px'
+                }}>
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
   );
 };
 
