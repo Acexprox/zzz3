@@ -155,15 +155,14 @@ code {
 @media (max-width: 640px) {
   .hero-title-badge {
     font-size: 1rem !important;
-    line-height: 1.06 !important;
+    line-height: 1.2 !important; /* زيادة التباعد بين السطور من 1.06 إلى 1.2 */
     white-space: normal !important;
+    padding: 16px 16px !important; /* زيادة المساحة العمودية من 10px إلى 16px */
+    border-radius: 14px !important;
   }
   /* Reduce gap by pulling the paragraph up while keeping the title fixed */
   .hero-subtitle {
-  /* Increase mobile badge paddings for better breathing room */
-  .hero-title-badge { padding: 10px 16px !important; border-radius: 14px !important; }
-
-    margin-top: -10px !important;
+    margin-top: -16px !important; /* تقليل المسافة أكثر من -10px إلى -16px */
   }
 }
 
