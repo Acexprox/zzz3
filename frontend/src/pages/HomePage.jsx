@@ -177,11 +177,17 @@ const HomePage = () => {
        width: '100%',
        maxWidth: '100%'
      }}>
-       <div className="text-center leading-relaxed">
-         <div>المنصة الرائدة في</div>
-         <div>حلول الدفع</div> 
-         <div>الإلكتروني في اليمن</div>
-       </div>
+       <TypewriterText 
+         lines={[
+           "المنصة الرائدة في",
+           "حلول الدفع", 
+           "الإلكتروني في اليمن"
+         ]}
+         speed={80}
+         delay={800}
+         lineDelay={300}
+         showCursor={true}
+       />
      </div>
    </div>
  {/* مساحة بيضاء فارغة للجوال فقط - تم تقليلها بسبب العنوان الأكبر */}
