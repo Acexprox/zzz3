@@ -177,14 +177,11 @@ const HomePage = () => {
        width: '100%',
        maxWidth: '100%'
      }}>
-       <TypewriterText 
-         text="المنصة الرائدة في حلول الدفع الألكتروني في اليمن"
-         speed={80}
-         delay={800}
-         showCursor={true}
-         multiline={true}
-         textAlign="center"
-       />
+       <div className="text-center leading-relaxed">
+         <div>المنصة الرائدة في</div>
+         <div>حلول الدفع</div> 
+         <div>الإلكتروني</div>
+       </div>
      </div>
    </div>
  {/* مساحة بيضاء فارغة للجوال فقط - تم تقليلها بسبب العنوان الأكبر */}
