@@ -180,7 +180,7 @@ const HomePage = () => {
        <div className="text-center leading-relaxed">
          <div>المنصة الرائدة في</div>
          <div>حلول الدفع</div> 
-         <div>الإلكتروني</div>
+         <div>الإلكتروني في اليمن</div>
        </div>
      </div>
    </div>
